@@ -1,48 +1,42 @@
-const ALL_COMMUNITY_IMAGES = Object.values(
-  import.meta.glob("@/assets/community/*.webp", { eager: true, import: "default" })
-) as string[];
+import { useEffect, useState } from "react";
+import { Pause, Play } from "lucide-react";
 
-const thirdLength = Math.ceil(ALL_COMMUNITY_IMAGES.length / 3);
-const SLIDESHOW_ROW1 = ALL_COMMUNITY_IMAGES.slice(0, thirdLength);
-const SLIDESHOW_ROW2 = ALL_COMMUNITY_IMAGES.slice(thirdLength, thirdLength * 2);
-const SLIDESHOW_ROW3 = ALL_COMMUNITY_IMAGES.slice(thirdLength * 2);
+const images = Object.values(
+  import.meta.glob<string>("@/assets/community/*.webp", { eager: true, import: "default" }),
+);
+const length = Math.ceil(images.length / 3);
+const rows = [0, 1, 2].map((i) => images.slice(i * length, (i + 1) * length));
 
-const ImageSlideshow = () => {
+export default function ImageSlideshow() {
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(motion.matches);
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+
   return (
-    <section className="py-12 border-t border-border bg-background px-6 sm:px-10">
-      <div className="max-w-3xl mx-auto overflow-hidden rounded-2xl">
-        <style>{`
-          @keyframes scroll-left {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          @keyframes scroll-right {
-            0% { transform: translateX(-50%); }
-            100% { transform: translateX(0); }
-          }
-          .slideshow-row-left { animation: scroll-left 45s linear infinite; }
-          .slideshow-row-right { animation: scroll-right 45s linear infinite; }
-          .slideshow-row-left:hover, .slideshow-row-right:hover { animation-play-state: paused; }
-        `}</style>
-        {[SLIDESHOW_ROW1, SLIDESHOW_ROW2, SLIDESHOW_ROW3].map((row, rowIdx) => (
-          <div key={rowIdx} className="overflow-hidden mb-3 last:mb-0">
-            <div className={`flex gap-3 w-max ${rowIdx % 2 === 0 ? "slideshow-row-left" : "slideshow-row-right"}`}>
-              {[...row, ...row].map((src, i) => (
-                <img
-                  key={i}
-                  src={src}
-                  alt="Community moment"
-                  className="h-28 sm:h-36 w-auto rounded-xl object-cover flex-shrink-0 border border-border/50 shadow-xs"
-                  loading="eager"
-                  decoding="async"
-                />
+    <section className="community-slides" aria-label="Photos from community events" data-paused={paused}>
+      {rows.map((row, index) => (
+        <div className="slide-track" key={index} aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="slide-group">
+              {row.map((src) => (
+                <img key={src} src={src} alt="" decoding="async" />
               ))}
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => setPaused(!paused)}
+        aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+      >
+        {paused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
+      </button>
     </section>
   );
-};
-
-export default ImageSlideshow;
+}

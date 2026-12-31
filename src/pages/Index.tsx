@@ -1,56 +1,17 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  CalendarDays,
-  GraduationCap,
-  Mic,
-  UsersRound,
-  ChevronDown,
-  FileText,
-  Headphones,
-} from "lucide-react";
-import HomeHeader, { Sunburst } from "@/components/home/HomeHeader";
-import PhotoStack from "@/components/home/PhotoStack";
+import { ArrowUpRight, ChevronDown, FileText, Heart, Mail, Mic, PenLine } from "lucide-react";
+import HomeHeader from "@/components/home/HomeHeader";
+import ImageSlideshow from "@/components/sections/ImageSlideshow";
+import { AdminModal } from "@/components/admin/AdminModal";
+import portrait from "@/assets/profile-bw.jpg";
 import { FOOTER_SOCIALS } from "@/lib/socials";
-import Footer from "@/components/sections/Footer";
 import CompanyLogo from "@/components/CompanyLogo";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { STATS } from "@/lib/stats";
 import { EVENTS_ATTENDED, EVENTS_ORGANISED, eventPath } from "@/lib/events";
 import { PODCASTS } from "@/lib/podcasts";
-import gathering from "@/assets/community/community-14.webp";
-import life from "@/assets/community/community-26.webp";
 import "./home.css";
-
-const metrics = [
-  { icon: UsersRound, value: STATS.gltMembers, label: "Community members", to: "/community" },
-  { icon: GraduationCap, value: STATS.gltColleges, label: "Colleges reached", to: "/impact" },
-  { icon: CalendarDays, value: STATS.eventsHosted, label: "Events hosted", to: "/events-organised" },
-  { icon: Mic, value: STATS.podcastsHosted, label: "Podcasts hosted", to: "/content#podcasts" },
-];
-
-const projects = [
-  {
-    title: "Girls Leading Tech",
-    role: "Community Lead",
-    to: "/community",
-    copy: `I grew a five-person WhatsApp group into a network for women in tech across ${STATS.gltStates} Indian states.`,
-  },
-  {
-    title: "CMX Mohali",
-    role: "Chapter Director",
-    to: "/community#cmx",
-    copy: `I brought together ${STATS.cmxMembers} community builders and hosted ${STATS.cmxEvents} events with guests from Microsoft, Appwrite and Hashnode.`,
-  },
-  {
-    title: "The DevRel Uni Show",
-    role: "Podcast Host",
-    to: "/content#devrel-uni",
-    copy: `I interviewed ${STATS.showGuests} people in developer relations across ${STATS.showCountries} countries about their paths into the field.`,
-  },
-];
 
 const highlights = [
   EVENTS_ORGANISED.find((e) => e.name === "Devcon VIII"),
@@ -61,86 +22,82 @@ const highlights = [
 function Heading({ title, to, link }: { title: string; to: string; link: string }) {
   return (
     <div className="home-heading">
-      <h2>
-        <Sunburst />
-        {title}
-      </h2>
+      <h2>{title}</h2>
       <Link to={to}>
-        {link} <ArrowUpRight size={17} />
+        {link} <ArrowUpRight size={15} />
       </Link>
     </div>
   );
 }
 
+const profiles = ["LinkedIn", "GitHub", "YouTube", "X", "Instagram"];
+
+function SocialLinks({ all = false }: { all?: boolean }) {
+  return FOOTER_SOCIALS.filter((s) => all || profiles.includes(s.label)).map((s) => (
+    <a key={s.label} href={s.href} aria-label={s.label} title={s.label} target="_blank" rel="noreferrer">
+      <s.icon size={18} />
+    </a>
+  ));
+}
+
 function Introduction() {
   return (
-    <>
-      <section className="intro" id="about">
-        <div className="intro-copy">
-          <div className="availability">
-            <span />
-            Open to work
-          </div>
+    <section className="profile-intro" id="about">
+      <div className="profile-name">
+        <img src={portrait} width="76" height="76" alt="Manik" />
+        <div>
           <h1>
-            Hey, I’m{" "}
-            <em>
-              Manik
-              <svg aria-hidden="true" viewBox="0 0 256 19" preserveAspectRatio="none">
-                <path
-                  d="M3 16Q101 -5 252 8Q128 6 52 17"
-                  stroke="currentColor"
-                  fill="currentColor"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </em>
-            .
+            Hey, I’m Manik <span aria-hidden="true">👋</span>
           </h1>
-          <p className="roles">
-            Community Builder, Developer Relations <br className="hidden lg:block" />
-            &amp; Content Creator
-          </p>
-          <p className="bio">
-            I bring developers together through communities, events and conversations. Based in {STATS.city},
-            India.
-          </p>
-          <div className="home-actions">
-            <Link to="/#work" className="home-button solid">
-              Explore my work <ArrowDown size={17} />
-            </Link>
-            <Link to="/resume" className="home-button">
-              <FileText size={17} /> Resume
-            </Link>
-          </div>
-          <div className="intro-socials">
-            {["LinkedIn", "X", "GitHub", "YouTube", "Instagram"].map((name) => {
-              const social = FOOTER_SOCIALS.find((s) => s.label === name);
-              return (
-                social && (
-                  <a key={name} href={social.href} aria-label={name} target="_blank" rel="noreferrer">
-                    <social.icon size={20} />
-                  </a>
-                )
-              );
-            })}
-          </div>
+          <p>Community Builder, Developer Relations &amp; Content Creator</p>
         </div>
-        <PhotoStack />
-      </section>
-      <div className="metrics" id="impact">
-        {metrics.map(({ icon: Icon, label, value, to }) => (
-          <Link key={label} to={to}>
-            <Icon size={32} strokeWidth={1.7} aria-hidden="true" />
-            <span>
-              <strong>{value}</strong>
-              {label}
-            </span>
-          </Link>
-        ))}
       </div>
-    </>
+      <p id="community">
+        I started <Link to="/community">Girls Leading Tech</Link> as a WhatsApp group of five. Today, it
+        connects {STATS.gltMembers} women across {STATS.gltColleges} colleges in India.
+      </p>
+      <p id="impact">
+        I’m based in {STATS.city} and lead <Link to="/community#cmx">CMX Mohali</Link>. I’ve hosted{" "}
+        <Link to="/events-organised">{STATS.eventsHosted} events</Link> and{" "}
+        <Link to="/content#podcasts">{STATS.podcastsHosted} podcasts</Link>, including{" "}
+        <Link to="/content#devrel-uni">The DevRel Uni Show</Link>.
+      </p>
+      <div className="profile-contact">
+        <a href="mailto:hey@themanikdiaries.tech">
+          <Mail size={16} />
+          Email me
+        </a>
+        <Link to="/resume">
+          <FileText size={16} />
+          Resume
+        </Link>
+        <div className="socials">
+          <SocialLinks />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomeFooter() {
+  const [open, setOpen] = useState(false);
+  return (
+    <footer>
+      <h2>Get in touch</h2>
+      <p>
+        I’m open to community and developer relations roles. <Link to="/connect">Let’s connect.</Link>
+      </p>
+      <div className="socials">
+        <SocialLinks all />
+      </div>
+      <div className="flex items-center gap-2 text-sm">
+        © {new Date().getFullYear()} Manik
+        <button onClick={() => setOpen(true)} aria-label="Open admin panel">
+          <Heart size={14} />
+        </button>
+      </div>
+      <AdminModal isOpen={open} onClose={() => setOpen(false)} />
+    </footer>
   );
 }
 
@@ -164,133 +121,101 @@ function Index() {
       <HomeHeader />
       <main className="home-wrap">
         <Introduction />
+        <ImageSlideshow />
         <section id="work" className="home-block">
-          <Heading title="Selected work" link="All projects" to="/projects" />
-          <div id="whatido" className="project-grid">
-            {projects.map(({ title, copy, role, to }, i) => (
-              <Link key={title} id={i === 0 ? "community" : undefined} to={to}>
-                <div className="flex items-center justify-between">
-                  <CompanyLogo name={title} size={52} />
-                  <ArrowUpRight />
-                </div>
-                <h3>{title}</h3>
-                <span>{role}</span>
-                <p>{copy}</p>
-              </Link>
+          <Heading title="Experience" link="View résumé" to="/resume" />
+          <div id="experience">
+            {work.map((job) => (
+              <details key={job.id}>
+                <summary>
+                  <CompanyLogo name={job.company} size={40} />
+                  <h3>{job.company}</h3>
+                  <span>{job.role}</span>
+                  <span>{job.period}</span>
+                  <ChevronDown size={18} />
+                </summary>
+                <ul>
+                  {job.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </details>
             ))}
           </div>
-        </section>
-        <section className="home-block" id="experience">
-          <Heading title="Experience" link="My story" to="/about" />
-          {work.map((job) => (
-            <details key={job.id}>
-              <summary>
-                <CompanyLogo name={job.company} size={40} />
-                <h3>{job.company}</h3>
-                <span>{job.role}</span>
-                <span>{job.period}</span>
-                <ChevronDown size={18} />
-              </summary>
-              <ul>
-                {job.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            </details>
-          ))}
+          <div className="home-links" id="whatido">
+            <Link to="/community">Community work</Link>
+            <Link to="/projects">Projects</Link>
+            <Link to="/impact">Impact</Link>
+          </div>
         </section>
         <section className="home-block" id="featured-events">
-          <Heading title="Event highlights" link="All events" to="/events-organised?category=all" />
-          <div className="home-split">
-            <div className="event-photo">
-              <img src={gathering} alt="Group photo at GitHub Field Day" loading="lazy" />
-            </div>
-            <div>
-              {highlights.map((event) => (
-                <Link className="home-row" key={event.slug} to={eventPath(event)}>
-                  <div>
-                    <span>
-                      {event.kind === "attended"
-                        ? "Attended"
-                        : event.name === "Devcon VIII"
-                          ? "Volunteer Lead"
-                          : "Organised"}{" "}
-                      · {event.date?.split(",")[0]}
-                    </span>
-                    <h3>{event.name === "InBM 2024" ? "India Blockchain Month" : event.name}</h3>
-                  </div>
-                  <ArrowUpRight />
-                </Link>
-              ))}
-              <div className="event-links">
-                <Link to="/events-organised">Organised</Link>
-                <Link to="/events-attended">Attended</Link>
-                <Link to="/events-speaking">Speaking</Link>
+          <Heading title="Selected events" link="All events" to="/events-organised?category=all" />
+          {highlights.map((event) => (
+            <Link className="entry" key={event.slug} to={eventPath(event)}>
+              <div>
+                {event.name === "InBM 2024" ? "India Blockchain Month" : event.name}
+                <small>
+                  {event.kind === "attended"
+                    ? "Attended"
+                    : event.name === "Devcon VIII"
+                      ? "Volunteer Lead"
+                      : "Organised"}
+                </small>
               </div>
-            </div>
+              <span>{event.date?.split(",")[0]}</span>
+              <ArrowUpRight size={16} />
+            </Link>
+          ))}
+          <div className="home-links">
+            <Link to="/events-organised">Organised</Link>
+            <Link to="/events-attended">Attended</Link>
+            <Link to="/events-speaking">Speaking</Link>
           </div>
         </section>
         <section className="home-block" id="featured-podcasts">
-          <Heading title="From the diaries" link="All content" to="/content" />
-          <div className="home-split">
-            <div>
-              {articlesWritten.slice(0, 2).map((article) => (
-                <a className="home-row" key={article.id} href={article.link} target="_blank" rel="noreferrer">
-                  <div>
-                    <span>
-                      <FileText size={15} /> {article.platform}
-                    </span>
-                    <h3>{article.title}</h3>
-                  </div>
-                  <ArrowUpRight />
-                </a>
-              ))}
-              {PODCASTS.slice(0, 2).map((episode) => (
-                <a
-                  className="home-row"
-                  key={episode.youtube}
-                  href={episode.youtube}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <div>
-                    <span>
-                      <Headphones size={15} /> Podcast with {episode.guest}
-                    </span>
-                    <h3>{episode.title}</h3>
-                  </div>
-                  <ArrowUpRight />
-                </a>
-              ))}
-              <Link className="more" to="/content#podcasts">
-                All podcasts <ArrowUpRight size={17} />
-              </Link>
-            </div>
-            <Link to="/diary" className="life">
-              <img src={life} alt="Friends gathered around a café table" loading="lazy" />
-              <span>
-                Life off the clock <ArrowUpRight />
-              </span>
-            </Link>
-          </div>
+          <Heading title="Writing & podcasts" link="All content" to="/content" />
+          {articlesWritten.slice(0, 2).map((article) => (
+            <a className="entry" key={article.id} href={article.link} target="_blank" rel="noreferrer">
+              <PenLine size={17} />
+              <div>
+                {article.title}
+                <small>{article.platform}</small>
+              </div>
+              <ArrowUpRight size={16} />
+            </a>
+          ))}
+          {PODCASTS.slice(0, 2).map((episode) => (
+            <a
+              className="entry"
+              key={episode.youtube}
+              href={episode.youtube}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Mic size={17} />
+              <div>
+                {episode.title}
+                <small>Podcast with {episode.guest}</small>
+              </div>
+              <ArrowUpRight size={16} />
+            </a>
+          ))}
         </section>
         {testimonials.length > 0 && (
           <section className="home-block" id="testimonials">
             <Heading title="Kind words" link="Wall of love" to="/wall-of-love" />
-            <div className="home-split">
-              {testimonials.slice(0, 2).map((t) => (
-                <blockquote key={t.id}>
-                  “{t.text}”
-                  <cite>
-                    {t.person} · {t.role}
-                  </cite>
-                </blockquote>
-              ))}
-            </div>
+            {testimonials.slice(0, 2).map((t) => (
+              <blockquote key={t.id}>
+                “{t.text}”
+                <cite>
+                  {t.person} · {t.role}
+                </cite>
+              </blockquote>
+            ))}
           </section>
         )}
       </main>
-      <Footer />
+      <HomeFooter />
     </div>
   );
 }
